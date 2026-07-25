@@ -97,7 +97,7 @@ do
                                 {
                                     throw new ArgumentNullException(nameof(filePath), "The file path is required.");
                                 }
-                                Console.WriteLine(filePath.GetString());
+                                //Console.WriteLine(filePath.GetString());
                                 if (File.Exists(filePath.GetString())) // Good practice to prevent crashes
                                 {
                                     string content = File.ReadAllText(filePath.GetString());
