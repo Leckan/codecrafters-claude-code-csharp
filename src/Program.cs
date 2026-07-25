@@ -115,7 +115,7 @@ do
             throw new NotImplementedException("Deprecated in favor of tool calls.");
 
         default:
-            throw new NotImplementedException(completion.FinishReason.ToString());
+            throw new NotImplementedException(response.FinishReason.ToString());
     }
 } while (requiresAction);
 
