@@ -103,8 +103,7 @@ do
                                 if (File.Exists(filePath.GetString())) // Good practice to prevent crashes
                                 {
                                     string toolResult = File.ReadAllText(filePath.GetString());
-                                    Console.WriteLine(toolResult);
-
+                                    //Console.WriteLine(toolResult);
                                     messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
                                 }
                                 break;
