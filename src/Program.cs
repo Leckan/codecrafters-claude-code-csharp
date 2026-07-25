@@ -1,6 +1,10 @@
+using System.ClientModel;
 using OpenAI;
 using OpenAI.Chat;
-using System.ClientModel;
+using System;
+using System.Collections.Generic;
+using System.Text.Json;
+using OpenAI.Responses;
 
 if (args.Length < 2 || args[0] != "-p")
 {
@@ -22,23 +26,87 @@ if (string.IsNullOrEmpty(apiKey))
     throw new Exception("OPENROUTER_API_KEY is not set");
 }
 
+private static readonly ChatTool readTool = ChatTool.CreateFunctionTool(
+    functionName: "Read",
+    functionDescription: "Read and return the contents of a file",
+    functionParameters: BinaryData.FromBytes("""
+    {
+      "type": "object",
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path to the file to read"
+        }
+      },
+      "required": ["file_path"]
+      }
+    """u8.ToArray())
+);
+
+
+
+
 var client = new ChatClient(
     model: "anthropic/claude-haiku-4.5",
     credential: new ApiKeyCredential(apiKey),
     options: new OpenAIClientOptions { Endpoint = new Uri(baseUrl) }
 );
 
-ChatCompletion response = client.CompleteChat(
-    [new UserChatMessage(prompt)]
-);
 
-if (response.Content == null || response.Content.Count == 0)
+List<ChatMessage> messages = [new UserChatMessage(prompt),];
+ChatCompletionOptions options = new()
 {
-    throw new Exception("No choices in response");
-}
+    Tools = { readTool },
+};
 
-// You can use print statements as follows for debugging, they'll be visible when running tests.
-Console.Error.WriteLine("Logs from your program will appear here!");
+bool requiresAction;
 
-// TODO: Uncomment the line below to pass the first stage 
-Console.Write(response.Content[0].Text);
+do
+{
+    requiresAction = false;
+    ChatCompletion completion = client.CompleteChat(messages, options);
+    if (response.Content == null || response.Content.Count == 0)
+    {
+        throw new Exception("No choices in response");
+    }
+    // You can use print statements as follows for debugging, they'll be visible when running tests.
+    Console.Error.WriteLine("Logs from your program will appear here!");
+
+    // TODO: Uncomment the line below to pass the first stage
+    Console.Write(response.Content[0].Text);
+
+    switch (response.FinishReason)
+    {
+        case ChatFinishReason.Stop:
+            {
+                break;
+            }
+        case ChatFinishReason.ToolCalls:
+            {
+                foreach (ChatToolCall toolCall in response.ToolCalls)
+                {
+                    switch (toolCall.FunctionName)
+                    {
+                        case "Read":
+                            {
+                                using JsonDocument argumentsJson = JsonDocument.Parse(toolCall.FunctionArguments);
+                                bool hasFilePath = argumentsJson.RootElement.TryGetProperty("file_path", out JsonElement filePath);
+
+                                if (!hasFilePath)
+                                {
+                                    throw new ArgumentNullException(nameof(filePath), "The file path is required.");
+                                }
+                            }
+                    }
+                }
+            }
+    }
+
+
+
+} while (requiresAction);
+
+
+
+
+
