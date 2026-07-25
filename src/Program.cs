@@ -67,6 +67,24 @@ ChatTool writeTool = ChatTool.CreateFunctionTool(
 
 
 
+ChatTool bashTool = ChatTool.CreateFunctionTool(
+    functionName: "Bash",
+    functionDescription: "Execute a shell command",
+    functionParameters: BinaryData.FromBytes("""
+    {
+      "type": "object",
+      "required": ["command"],
+      "properties": {
+        "command": {
+          "type": "string",
+          "description": "The command to execute"
+        }
+      }
+    }
+    """u8.ToArray())
+);
+
+
 var client = new ChatClient(
     model: "anthropic/claude-haiku-4.5",
     credential: new ApiKeyCredential(apiKey),
@@ -77,7 +95,7 @@ var client = new ChatClient(
 List<ChatMessage> messages = [new UserChatMessage(prompt),];
 ChatCompletionOptions options = new()
 {
-    Tools = { readTool, writeTool },
+    Tools = { readTool, writeTool, bashTool },
 };
 
 bool requiresAction;
@@ -145,6 +163,44 @@ do
                                     throw new Exception("Failure to Write File");
                                 }
                                 messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
+
+                                break;
+                            }
+                        case "Bash":
+                            {
+                                string toolResult = "";
+                                using JsonDocument argumentsJson = JsonDocument.Parse(toolCall.FunctionArguments);
+                                bool hasCommand = argumentsJson.RootElement.TryGetProperty("command", out JsonElement command);
+
+                                string escapedArgs = command.GetString().Replace("\"", "\\\"");
+
+                                var processStartInfo = new ProcessStartInfo
+                                {
+                                    FileName = "/bin/bash",
+                                    Arguments = $"-c \"{escapedArgs}\"",
+                                    RedirectStandardOutput = true,
+                                    RedirectStandardError = true,
+                                    UseShellExecute = false,
+                                    CreateNoWindow = true
+                                };
+
+                                using var process = new Process { StartInfo = processStartInfo };
+
+                                process.Start();
+
+                                // Read streams before waiting to prevent deadlocks
+                                toolResult = process.StandardOutput.ReadToEnd();
+                                string error = process.StandardError.ReadToEnd();
+
+                                process.WaitForExit();
+
+                                if (process.ExitCode != 0)
+                                {
+                                    throw new Exception($"Error: {error}");
+                                }
+
+                                messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
+
 
                                 break;
                             }
