@@ -60,7 +60,7 @@ ChatCompletionOptions options = new()
 };
 
 bool requiresAction;
-ChatCompletion response = new ChatCompletion();
+ChatCompletion response = null;
 do
 {
     requiresAction = false;
