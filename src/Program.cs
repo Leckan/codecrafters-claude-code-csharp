@@ -44,6 +44,26 @@ ChatTool readTool = ChatTool.CreateFunctionTool(
     """u8.ToArray())
 );
 
+ChatTool writeTool = ChatTool.CreateFunctionTool(
+    functionName: "Write",
+    functionDescription: "Write content to a file",
+    functionParameters: BinaryData.FromBytes("""
+    {
+      "type": "object",
+      "required": ["file_path", "content"],
+      "properties": {
+        "file_path": {
+          "type": "string",
+          "description": "The path of the file to write to"
+        },
+        "content": {
+          "type": "string",
+          "description": "The content to write to the file"
+        }
+      }
+    }
+    """u8.ToArray())
+);
 
 
 
@@ -57,7 +77,7 @@ var client = new ChatClient(
 List<ChatMessage> messages = [new UserChatMessage(prompt),];
 ChatCompletionOptions options = new()
 {
-    Tools = { readTool },
+    Tools = { readTool, writeTool },
 };
 
 bool requiresAction;
@@ -67,7 +87,7 @@ do
     ChatCompletion response = client.CompleteChat(messages, options);
 
 
-    
+
     switch (response.FinishReason)
     {
         case ChatFinishReason.Stop:
@@ -106,6 +126,26 @@ do
                                     //Console.WriteLine(toolResult);
                                     messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
                                 }
+                                break;
+                            }
+                        case "Write":
+                            {
+                                string toolResult = "";
+                                using JsonDocument argumentsJson = JsonDocument.Parse(toolCall.FunctionArguments);
+                                bool hasFilePath = argumentsJson.RootElement.TryGetProperty("file_path", out JsonElement filePath);
+                                bool hasContent = argumentsJson.RootElement.TryGetProperty("content", out JsonElement fileContent);
+
+                                try
+                                {
+                                    File.WriteAllText(filePath.GetString(), fileContent.GetString());
+                                    toolResult = "File written successfully: " + filePath.GetString();
+                                }
+                                catch (Exception e)
+                                {
+                                    throw new Exception("Failure to Write File");
+                                }
+                                messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
+
                                 break;
                             }
                         default:
