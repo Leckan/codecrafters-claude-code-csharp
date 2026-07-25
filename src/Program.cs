@@ -26,7 +26,7 @@ if (string.IsNullOrEmpty(apiKey))
     throw new Exception("OPENROUTER_API_KEY is not set");
 }
 
-private static readonly ChatTool readTool = ChatTool.CreateFunctionTool(
+ChatTool readTool = ChatTool.CreateFunctionTool(
     functionName: "Read",
     functionDescription: "Read and return the contents of a file",
     functionParameters: BinaryData.FromBytes("""
