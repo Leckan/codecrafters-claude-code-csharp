@@ -5,6 +5,7 @@ using System;
 using System.Collections.Generic;
 using System.Text.Json;
 using OpenAI.Responses;
+using System.IO;
 
 if (args.Length < 2 || args[0] != "-p")
 {
@@ -94,6 +95,11 @@ do
                                 if (!hasFilePath)
                                 {
                                     throw new ArgumentNullException(nameof(filePath), "The file path is required.");
+                                }
+                                if (File.Exists(filePath.toString())) // Good practice to prevent crashes
+                                {
+                                    string content = File.ReadAllText(filePath.toString());
+                                    Console.WriteLine(content);
                                 }
                                 break;
                             }
