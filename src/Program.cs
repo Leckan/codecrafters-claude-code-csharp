@@ -60,11 +60,10 @@ ChatCompletionOptions options = new()
 };
 
 bool requiresAction;
-ChatCompletion response = null;
 do
 {
     requiresAction = false;
-    response = client.CompleteChat(messages, options);
+    ChatCompletion response = client.CompleteChat(messages, options);
     if (response.Content == null || response.Content.Count == 0)
     {
         throw new Exception("No choices in response");
