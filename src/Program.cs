@@ -6,6 +6,7 @@ using System.Collections.Generic;
 using System.Text.Json;
 using OpenAI.Responses;
 using System.IO;
+using System.Diagnostics;
 
 if (args.Length < 2 || args[0] != "-p")
 {
