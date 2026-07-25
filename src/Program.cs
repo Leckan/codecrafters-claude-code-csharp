@@ -67,23 +67,25 @@ do
     ChatCompletion response = client.CompleteChat(messages, options);
 
 
-    // TODO: Uncomment the line below to pass the first stage
-    //Console.Write(response.Content[0].Text);
+    
     switch (response.FinishReason)
     {
         case ChatFinishReason.Stop:
             {
+                messages.Add(new AssistantChatMessage(response));
                 if (response.Content == null || response.Content.Count == 0)
                 {
                     throw new Exception("No choices in response");
                 }
                 // You can use print statements as follows for debugging, they'll be visible when running tests.
                 //Console.Error.WriteLine("Logs from your program will appear here!");
-
+                // TODO: Uncomment the line below to pass the first stage
+                Console.Write(response.Content[0].Text);
                 break;
             }
         case ChatFinishReason.ToolCalls:
             {
+                messages.Add(new AssistantChatMessage(response));
                 foreach (ChatToolCall toolCall in response.ToolCalls)
                 {
                     switch (toolCall.FunctionName)
@@ -100,8 +102,10 @@ do
                                 //Console.WriteLine(filePath.GetString());
                                 if (File.Exists(filePath.GetString())) // Good practice to prevent crashes
                                 {
-                                    string content = File.ReadAllText(filePath.GetString());
-                                    Console.WriteLine(content);
+                                    string toolResult = File.ReadAllText(filePath.GetString());
+                                    Console.WriteLine(toolResult);
+
+                                    messages.Add(new ToolChatMessage(toolCall.Id, toolResult));
                                 }
                                 break;
                             }
@@ -113,6 +117,7 @@ do
 
                     }
                 }
+                requiresAction = true;
                 break;
             }
         case ChatFinishReason.Length:
