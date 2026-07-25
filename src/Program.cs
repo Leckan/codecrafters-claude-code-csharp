@@ -68,7 +68,7 @@ do
 
 
     // TODO: Uncomment the line below to pass the first stage
-    Console.Write(response.Content[0].Text);
+    //Console.Write(response.Content[0].Text);
     switch (response.FinishReason)
     {
         case ChatFinishReason.Stop:
@@ -97,6 +97,7 @@ do
                                 {
                                     throw new ArgumentNullException(nameof(filePath), "The file path is required.");
                                 }
+                                Console.WriteLine(filePath.GetString());
                                 if (File.Exists(filePath.GetString())) // Good practice to prevent crashes
                                 {
                                     string content = File.ReadAllText(filePath.GetString());
