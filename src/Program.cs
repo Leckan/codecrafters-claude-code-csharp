@@ -67,6 +67,8 @@ do
     ChatCompletion response = client.CompleteChat(messages, options);
 
 
+    // TODO: Uncomment the line below to pass the first stage
+    Console.Write(response.Content[0].Text);
     switch (response.FinishReason)
     {
         case ChatFinishReason.Stop:
@@ -78,8 +80,6 @@ do
                 // You can use print statements as follows for debugging, they'll be visible when running tests.
                 //Console.Error.WriteLine("Logs from your program will appear here!");
 
-                // TODO: Uncomment the line below to pass the first stage
-                //Console.Write(response.Content[0].Text);
                 break;
             }
         case ChatFinishReason.ToolCalls:
