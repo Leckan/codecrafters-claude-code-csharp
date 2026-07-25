@@ -95,6 +95,7 @@ do
                                 {
                                     throw new ArgumentNullException(nameof(filePath), "The file path is required.");
                                 }
+                                break;
                             }
                         default:
                             {
@@ -104,6 +105,7 @@ do
 
                     }
                 }
+                break;
             }
         case ChatFinishReason.Length:
             throw new NotImplementedException("Incomplete model output due to MaxTokens parameter or token limit exceeded.");
