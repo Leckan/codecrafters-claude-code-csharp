@@ -96,13 +96,27 @@ do
                                     throw new ArgumentNullException(nameof(filePath), "The file path is required.");
                                 }
                             }
+                        default:
+                            {
+                                // Handle other unexpected calls.
+                                throw new NotImplementedException();
+                            }
+
                     }
                 }
             }
+        case ChatFinishReason.Length:
+            throw new NotImplementedException("Incomplete model output due to MaxTokens parameter or token limit exceeded.");
+
+        case ChatFinishReason.ContentFilter:
+            throw new NotImplementedException("Omitted content due to a content filter flag.");
+
+        case ChatFinishReason.FunctionCall:
+            throw new NotImplementedException("Deprecated in favor of tool calls.");
+
+        default:
+            throw new NotImplementedException(completion.FinishReason.ToString());
     }
-
-
-
 } while (requiresAction);
 
 
